@@ -1,0 +1,32 @@
+{
+  "actors": [
+    {
+      "id": "1771761103998",
+      "name": "東雲怜弥",
+      "kana": "しののめれいや",
+      "birthday": "",
+      "birthplace": "",
+      "bio": "",
+      "img": ""
+    }
+  ],
+  "works": [
+    {
+      "id": "1771761205085",
+      "title": "この愛し方しか、知らない。",
+      "type": "tv",
+      "year": "",
+      "genre": "",
+      "overview": "",
+      "cast": "",
+      "img": "",
+      "streaming": [
+        {
+          "service": "その他",
+          "url": "https://al.fanza.co.jp/?lurl=https%3A%2F%2Fvideo.dmm.co.jp%2Fav%2Fcontent%2F%3Fid%3D1silk00194&af_id=MUNKSM-004&ch=toolbar&ch_id=link"
+        }
+      ]
+    }
+  ],
+  "affiliate": {}
+}

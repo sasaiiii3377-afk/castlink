@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CastLink — 俳優・出演作品データベース</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Lora:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fafaf8;
+  --ink: #18181b;
+  --ink2: #52525b;
+  --muted: #a1a1aa;
+  --border: #e4e4e7;
+  --surface: #ffffff;
+  --tag-bg: #f4f4f5;
+  --accent: #18181b;
+  --red: #e50914;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: 'Noto Sans JP', sans-serif; font-weight: 300; line-height: 1.6; min-height: 100vh; }
+
+/* ── NAV ── */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  height: 56px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 32px;
+}
+.nav-logo { font-family: 'Lora', serif; font-size: 1.15rem; font-weight: 600; cursor: pointer; }
+.nav-logo span { color: var(--red); }
+.nav-links { display: flex; gap: 24px; list-style: none; }
+.nav-links button { background: none; border: none; font-family: 'Noto Sans JP', sans-serif; font-size: 0.82rem; color: var(--ink2); cursor: pointer; padding: 4px 0; border-bottom: 2px solid transparent; transition: all 0.15s; }
+.nav-links button:hover, .nav-links button.active { color: var(--ink); border-bottom-color: var(--ink); }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-search-wrap { position: relative; }
+#navSearchInput {
+  background: var(--tag-bg); border: 1px solid var(--border); border-radius: 6px;
+  padding: 6px 14px 6px 32px; font-family: 'Noto Sans JP', sans-serif; font-size: 0.8rem;
+  color: var(--ink); outline: none; width: 200px; transition: all 0.2s;
+}
+#navSearchInput:focus { border-color: var(--ink); width: 260px; background: white; }
+.nav-search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 0.8rem; color: var(--muted); pointer-events: none; }
+
+/* ── PAGES ── */
+.page { display: none; animation: fadeIn 0.3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── HERO ── */
+.hero { padding: 72px 32px 56px; max-width: 680px; margin: 0 auto; text-align: center; }
+.hero-eyebrow { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 18px; }
+.hero h1 { font-family: 'Lora', serif; font-size: clamp(1.9rem, 4vw, 2.9rem); font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; margin-bottom: 14px; }
+.hero h1 em { font-style: italic; font-weight: 400; }
+.hero p { color: var(--ink2); font-size: 0.92rem; margin-bottom: 32px; }
+.search-box { display: flex; border: 1.5px solid var(--ink); border-radius: 8px; overflow: hidden; background: white; box-shadow: 0 2px 16px rgba(0,0,0,0.07); }
+.search-box input { flex: 1; border: none; outline: none; padding: 13px 18px; font-family: 'Noto Sans JP', sans-serif; font-size: 0.9rem; color: var(--ink); }
+.search-box input::placeholder { color: var(--muted); }
+.search-box button { background: var(--ink); color: white; border: none; padding: 0 22px; font-size: 0.82rem; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; white-space: nowrap; transition: opacity 0.15s; }
+.search-box button:hover { opacity: 0.82; }
+.quick-tags { display: flex; gap: 8px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.quick-tag { font-size: 0.73rem; color: var(--ink2); background: var(--tag-bg); border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; cursor: pointer; transition: all 0.15s; }
+.quick-tag:hover { background: var(--ink); color: white; border-color: var(--ink); }
+
+/* ── SECTION ── */
+.section { max-width: 1140px; margin: 0 auto; padding: 44px 32px; }
+.section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; }
+.section-head h2 { font-family: 'Lora', serif; font-size: 1.2rem; font-weight: 600; }
+.section-head .see-all { font-size: 0.77rem; color: var(--muted); background: none; border: none; cursor: pointer; transition: color 0.15s; font-family: 'Noto Sans JP', sans-serif; }
+.section-head .see-all:hover { color: var(--ink); }
+hr.divider { border: none; border-top: 1px solid var(--border); margin: 0 32px; }
+
+/* ── ACTOR GRID ── */
+.actor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px; }
+.actor-card { cursor: pointer; }
+.actor-card:hover .actor-photo { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+.actor-photo { width: 100%; aspect-ratio: 3/4; border-radius: 8px; overflow: hidden; background: var(--border); transition: all 0.25s; }
+.actor-photo img { width: 100%; height: 100%; object-fit: cover; }
+.actor-photo-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem; background: linear-gradient(135deg,#e4e4e7,#d4d4d8); }
+.actor-name { font-size: 0.83rem; font-weight: 500; margin-top: 8px; line-height: 1.3; }
+.actor-meta { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+/* ── WORK GRID ── */
+.work-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 20px; }
+.work-card { cursor: pointer; }
+.work-card:hover .work-poster { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.14); }
+.work-poster { width: 100%; aspect-ratio: 2/3; border-radius: 8px; overflow: hidden; background: var(--border); border: 1px solid var(--border); transition: all 0.25s; position: relative; }
+.work-poster img { width: 100%; height: 100%; object-fit: cover; }
+.work-poster-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem; background: linear-gradient(135deg,#e4e4e7,#d4d4d8); }
+.stream-badges { position: absolute; bottom: 6px; left: 6px; display: flex; gap: 3px; flex-wrap: wrap; }
+.sbadge { font-size: 0.55rem; padding: 2px 5px; border-radius: 3px; font-weight: 600; letter-spacing: 0.04em; }
+.sbadge.netflix { background: #e50914; color: white; }
+.sbadge.prime { background: #00a8e0; color: white; }
+.sbadge.disney { background: #113ccf; color: white; }
+.sbadge.hulu { background: #1ce783; color: #000; }
+.work-title { font-size: 0.85rem; font-weight: 500; margin-top: 9px; line-height: 1.35; }
+.work-meta { font-size: 0.7rem; color: var(--muted); margin-top: 3px; }
+.watch-btn { display: inline-block; margin-top: 7px; font-size: 0.7rem; padding: 4px 10px; border: 1px solid var(--border); border-radius: 4px; color: var(--ink2); background: white; cursor: pointer; transition: all 0.15s; font-family: 'Noto Sans JP', sans-serif; }
+.watch-btn:hover { background: var(--ink); color: white; border-color: var(--ink); }
+
+/* ── RANKING ── */
+.ranking-list { background: white; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.rank-row { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; }
+.rank-row:last-child { border-bottom: none; }
+.rank-row:hover { background: var(--tag-bg); }
+.rank-num { font-size: 0.78rem; color: var(--muted); width: 18px; text-align: center; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.rank-num.top3 { color: var(--ink); font-weight: 700; }
+.rank-thumb { width: 34px; height: 48px; border-radius: 4px; background: var(--border); overflow: hidden; flex-shrink: 0; }
+.rank-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.rank-thumb-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; background: linear-gradient(135deg,#e4e4e7,#d4d4d8); }
+.rank-info { flex: 1; min-width: 0; }
+.rank-title { font-size: 0.86rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rank-sub { font-size: 0.7rem; color: var(--muted); }
+.rank-badge { font-size: 0.62rem; padding: 3px 8px; border-radius: 4px; background: var(--tag-bg); color: var(--ink2); border: 1px solid var(--border); white-space: nowrap; }
+
+/* ── ACTOR DETAIL PAGE ── */
+.actor-detail-header { max-width: 1140px; margin: 0 auto; padding: 44px 32px 32px; display: flex; gap: 36px; align-items: flex-start; }
+.actor-detail-photo { width: 200px; flex-shrink: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+.actor-detail-photo img { width: 100%; height: auto; display: block; }
+.actor-detail-photo-placeholder { width: 200px; height: 280px; display: flex; align-items: center; justify-content: center; font-size: 5rem; background: linear-gradient(135deg,#e4e4e7,#d4d4d8); border-radius: 10px; }
+.actor-detail-info { flex: 1; }
+.actor-detail-name { font-family: 'Lora', serif; font-size: clamp(1.6rem,3vw,2.4rem); font-weight: 600; margin-bottom: 6px; }
+.actor-detail-bio { font-size: 0.85rem; color: var(--ink2); line-height: 1.75; margin-top: 12px; max-width: 580px; }
+.actor-detail-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.detail-tag { font-size: 0.73rem; background: var(--tag-bg); border: 1px solid var(--border); padding: 4px 12px; border-radius: 20px; color: var(--ink2); }
+.back-btn { background: none; border: 1px solid var(--border); border-radius: 6px; padding: 6px 14px; font-size: 0.78rem; color: var(--ink2); cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: all 0.15s; margin-bottom: 24px; display: inline-flex; align-items: center; gap: 6px; }
+.back-btn:hover { background: var(--ink); color: white; border-color: var(--ink); }
+
+/* ── SEARCH PAGE ── */
+.search-header { padding: 36px 32px 24px; max-width: 1140px; margin: 0 auto; }
+.search-header h2 { font-family: 'Lora', serif; font-size: 1.4rem; margin-bottom: 16px; }
+.search-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-chip { font-size: 0.75rem; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border); background: white; color: var(--ink2); cursor: pointer; transition: all 0.15s; font-family: 'Noto Sans JP', sans-serif; }
+.filter-chip.active, .filter-chip:hover { background: var(--ink); color: white; border-color: var(--ink); }
+.search-results { max-width: 1140px; margin: 0 auto; padding: 0 32px 48px; }
+.search-results-title { font-size: 0.78rem; color: var(--muted); margin-bottom: 20px; }
+
+/* ── LOADING / EMPTY ── */
+.loading { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px; gap: 12px; color: var(--muted); font-size: 0.85rem; }
+.spinner { width: 28px; height: 28px; border: 2px solid var(--border); border-top-color: var(--ink); border-radius: 50%; animation: spin 0.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.empty { text-align: center; padding: 60px; color: var(--muted); font-size: 0.88rem; }
+
+/* ── API KEY BANNER ── */
+.api-banner { background: #fef9c3; border: 1px solid #fde047; border-radius: 8px; padding: 16px 20px; margin: 20px 32px; font-size: 0.83rem; color: #713f12; display: flex; align-items: flex-start; gap: 12px; }
+.api-banner strong { display: block; margin-bottom: 4px; }
+.api-key-input { display: flex; gap: 8px; margin-top: 10px; }
+.api-key-input input { flex: 1; border: 1px solid #fde047; border-radius: 6px; padding: 7px 12px; font-size: 0.8rem; outline: none; background: white; font-family: 'DM Mono', monospace; }
+.api-key-input input:focus { border-color: #ca8a04; }
+.api-key-input button { background: #854d0e; color: white; border: none; border-radius: 6px; padding: 7px 16px; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+.api-key-input button:hover { background: #713f12; }
+
+/* ── FOOTER ── */
+footer { border-top: 1px solid var(--border); padding: 28px 32px; display: flex; justify-content: space-between; align-items: center; background: white; flex-wrap: wrap; gap: 12px; }
+.footer-logo { font-family: 'Lora', serif; font-size: 1rem; font-weight: 600; }
+.footer-logo span { color: var(--red); }
+.footer-links { display: flex; gap: 20px; list-style: none; }
+.footer-links button { background: none; border: none; font-size: 0.73rem; color: var(--muted); cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: color 0.15s; }
+.footer-links button:hover { color: var(--ink); }
+.footer-copy { font-size: 0.7rem; color: var(--muted); }
+.affiliate-disclosure { font-size: 0.68rem; color: var(--muted); text-align: center; padding: 8px 32px 16px; }
+
+@media (max-width: 700px) {
+  nav { padding: 0 16px; }
+  .nav-links { display: none; }
+  #navSearchInput { width: 150px; }
+  #navSearchInput:focus { width: 180px; }
+  .section { padding: 32px 16px; }
+  .hero { padding: 48px 16px 40px; }
+  .actor-detail-header { flex-direction: column; padding: 24px 16px; }
+  .actor-detail-photo { width: 140px; }
+  .actor-detail-photo-placeholder { width: 140px; height: 196px; }
+  .search-header, .search-results { padding-left: 16px; padding-right: 16px; }
+  footer { padding: 20px 16px; }
+  .api-banner { margin: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">Cast<span>Link</span></div>
+  <ul class="nav-links">
+    <li><button onclick="showPage('home')" id="nav-home" class="active">ホーム</button></li>
+    <li><button onclick="showActorList()" id="nav-actors">俳優</button></li>
+    <li><button onclick="showWorkList()" id="nav-works">作品</button></li>
+    <li><button onclick="showPage('ranking')" id="nav-ranking">ランキング</button></li>
+  </ul>
+  <div class="nav-right">
+    <div class="nav-search-wrap">
+      <span class="nav-search-icon">🔍</span>
+      <input type="text" id="navSearchInput" placeholder="俳優・作品を検索..." onkeydown="if(event.key==='Enter')doSearch(this.value)">
+    </div>
+  </div>
+</nav>
+
+<!-- API KEY BANNER -->
+<div class="api-banner" id="apiBanner">
+  <div style="flex:1">
+    <strong>⚠️ TMDB APIキーが必要です</strong>
+    無料で取得できます → <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color:#854d0e">themoviedb.org/settings/api</a>
+    <div class="api-key-input">
+      <input type="text" id="apiKeyInput" placeholder="APIキーを入力 (例: abc123...)">
+      <button onclick="saveApiKey()">設定して開始</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <span class="hero-eyebrow">Actor &amp; Filmography Database</span>
+    <h1>あの俳優の出演作を、<br><em>すべて見つける。</em></h1>
+    <p>気になる俳優を検索して、出演作品と配信先をまとめてチェック。</p>
+    <div class="search-box">
+      <input type="text" id="heroSearch" placeholder="俳優名・作品名で検索..." onkeydown="if(event.key==='Enter')doSearch(this.value)">
+      <button onclick="doSearch(document.getElementById('heroSearch').value)">検索する</button>
+    </div>
+    <div class="quick-tags" id="quickTags">
+      <span class="quick-tag" onclick="doSearch('トム・ハンクス')">トム・ハンクス</span>
+      <span class="quick-tag" onclick="doSearch('スカーレット・ヨハンソン')">S・ヨハンソン</span>
+      <span class="quick-tag" onclick="doSearch('レオナルド・ディカプリオ')">ディカプリオ</span>
+      <span class="quick-tag" onclick="doSearch('Parasite')">パラサイト</span>
+      <span class="quick-tag" onclick="doSearch('Oppenheimer')">オッペンハイマー</span>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section class="section" id="custom-actors-section" style="display:none">
+    <div class="section-head">
+      <h2>✨ 独自登録の俳優</h2>
+    </div>
+    <div class="actor-grid" id="customActorsGrid"></div>
+  </section>
+
+  <section class="section" id="custom-works-section" style="display:none">
+    <div class="section-head">
+      <h2>✨ 独自登録の作品</h2>
+    </div>
+    <div class="work-grid" id="customWorksGrid"></div>
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>人気の俳優</h2>
+      <button class="see-all" onclick="showActorList()">すべて見る →</button>
+    </div>
+    <div class="actor-grid" id="popularActors">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <section class="section">
+    <div class="section-head">
+      <h2>話題の作品</h2>
+      <button class="see-all" onclick="showWorkList()">すべて見る →</button>
+    </div>
+    <div class="work-grid" id="trendingWorks">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- ACTOR LIST PAGE -->
+<div id="page-actors" class="page">
+  <section class="section">
+    <div class="section-head">
+      <h2>人気の俳優</h2>
+    </div>
+    <div class="actor-grid" id="allActors">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+    <div style="text-align:center;margin-top:28px;">
+      <button class="watch-btn" style="padding:10px 28px;font-size:0.82rem;" onclick="loadMoreActors()">もっと見る</button>
+    </div>
+  </section>
+</div>
+
+<!-- WORK LIST PAGE -->
+<div id="page-works" class="page">
+  <section class="section">
+    <div class="section-head">
+      <h2>話題の作品</h2>
+    </div>
+    <div class="work-grid" id="allWorks">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+    <div style="text-align:center;margin-top:28px;">
+      <button class="watch-btn" style="padding:10px 28px;font-size:0.82rem;" onclick="loadMoreWorks()">もっと見る</button>
+    </div>
+  </section>
+</div>
+
+<!-- SEARCH PAGE -->
+<div id="page-search" class="page">
+  <div class="search-header">
+    <h2 id="searchTitle">検索結果</h2>
+    <div class="search-filters">
+      <button class="filter-chip active" onclick="filterSearch('all',this)">すべて</button>
+      <button class="filter-chip" onclick="filterSearch('person',this)">俳優</button>
+      <button class="filter-chip" onclick="filterSearch('movie',this)">映画</button>
+      <button class="filter-chip" onclick="filterSearch('tv',this)">ドラマ</button>
+    </div>
+  </div>
+  <div class="search-results">
+    <div class="search-results-title" id="searchCount"></div>
+    <div id="searchGrid" class="work-grid">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ACTOR DETAIL PAGE -->
+<div id="page-actor-detail" class="page">
+  <div style="max-width:1140px;margin:0 auto;padding:24px 32px 0;">
+    <button class="back-btn" onclick="history.back(); goBack()">← 戻る</button>
+  </div>
+  <div class="actor-detail-header" id="actorDetailHeader"></div>
+  <hr class="divider">
+  <section class="section">
+    <div class="section-head"><h2>出演作品</h2></div>
+    <div class="search-filters" style="margin-bottom:20px;" id="filmFilter">
+      <button class="filter-chip active" onclick="filterFilmo('all',this)">すべて</button>
+      <button class="filter-chip" onclick="filterFilmo('movie',this)">映画</button>
+      <button class="filter-chip" onclick="filterFilmo('tv',this)">ドラマ</button>
+    </div>
+    <div class="work-grid" id="actorFilmo">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+  </section>
+</div>
+
+<!-- WORK DETAIL PAGE -->
+<div id="page-work-detail" class="page">
+  <div style="max-width:1140px;margin:0 auto;padding:24px 32px 0;">
+    <button class="back-btn" onclick="goBack()">← 戻る</button>
+  </div>
+  <div id="workDetailContent"></div>
+</div>
+
+<!-- RANKING PAGE -->
+<div id="page-ranking" class="page">
+  <section class="section">
+    <div class="section-head"><h2>人気ランキング</h2></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;" id="rankingContent">
+      <div>
+        <h3 style="font-family:'Lora',serif;font-size:1rem;margin-bottom:14px;">🎭 人気俳優</h3>
+        <div class="ranking-list" id="rankActors"><div class="loading"><div class="spinner"></div></div></div>
+      </div>
+      <div>
+        <h3 style="font-family:'Lora',serif;font-size:1rem;margin-bottom:14px;">🎬 人気作品</h3>
+        <div class="ranking-list" id="rankWorks"><div class="loading"><div class="spinner"></div></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Cast<span>Link</span></div>
+  <ul class="footer-links">
+    <li><button onclick="showActorList()">俳優一覧</button></li>
+    <li><button onclick="showWorkList()">作品一覧</button></li>
+    <li><button onclick="showPage('ranking')">ランキング</button></li>
+  </ul>
+  <div class="footer-copy">© 2025 CastLink</div>
+</footer>
+<div class="affiliate-disclosure">本サイトはアフィリエイト広告を含みます。各種配信サービスへのリンクから商品を購入された場合、報酬を受け取ることがあります。</div>
+
+<script>
+// ── CONFIG ──
+const IMG_BASE = 'https://image.tmdb.org/t/p/';
+const STREAMING_MAP = {
+  8: { name: 'Netflix', cls: 'netflix' },
+  9: { name: 'Amazon', cls: 'prime' },
+  337: { name: 'Disney+', cls: 'disney' },
+  15: { name: 'Hulu', cls: 'hulu' },
+};
+const AFFILIATE_LINKS = {
+  netflix: 'https://www.netflix.com/',
+  prime: 'https://www.amazon.co.jp/Prime-Video/',
+  disney: 'https://www.disneyplus.com/ja-jp',
+  hulu: 'https://www.hulu.jp/',
+};
+let API_KEY = localStorage.getItem('tmdb_api_key') || '';
+let currentPage = 'home';
+
+// ── CUSTOM DATA (from admin.html) ──
+let customData = JSON.parse(localStorage.getItem('castlink_data') || '{"actors":[],"works":[],"affiliate":{}}');
+const customActors = customData.actors || [];
+const customWorks = customData.works || [];
+const customAf = customData.affiliate || {};
+let pageStack = ['home'];
+let actorPage = 1, workPage = 1;
+let allFilmo = [], currentFilmoFilter = 'all';
+let searchResults = [], currentSearchFilter = 'all';
+let currentQuery = '';
+
+// ── API KEY ──
+function saveApiKey() {
+  const k = document.getElementById('apiKeyInput').value.trim();
+  if (!k) return alert('APIキーを入力してください');
+  API_KEY = k;
+  localStorage.setItem('tmdb_api_key', k);
+  document.getElementById('apiBanner').style.display = 'none';
+  initApp();
+}
+
+function checkApiKey() {
+  if (API_KEY) {
+    document.getElementById('apiBanner').style.display = 'none';
+    return true;
+  }
+  return false;
+}
+
+// ── FETCH ──
+async function tmdb(path, params = {}) {
+  if (!API_KEY) return null;
+  const url = new URL(`https://api.themoviedb.org/3${path}`);
+  url.searchParams.set('api_key', API_KEY);
+  url.searchParams.set('language', 'ja-JP');
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`TMDB error: ${res.status}`);
+  return res.json();
+}
+
+// ── PAGES ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  const nb = document.getElementById('nav-' + id);
+  if (nb) nb.classList.add('active');
+  currentPage = id;
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  pageStack.pop();
+  const prev = pageStack[pageStack.length - 1] || 'home';
+  showPage(prev);
+}
+
+function pushPage(id) {
+  pageStack.push(id);
+  showPage(id);
+}
+
+// ── INIT ──
+async function initApp() {
+  loadCustomSections();
+  if (!checkApiKey()) return;
+  loadPopularActors();
+  loadTrendingWorks();
+}
+
+// ── CUSTOM DATA SECTIONS ──
+function loadCustomSections() {
+  // Custom actors section
+  if (customActors.length > 0) {
+    const sec = document.getElementById('custom-actors-section');
+    if (sec) {
+      sec.style.display = 'block';
+      document.getElementById('customActorsGrid').innerHTML = customActors.slice(0, 10).map(a => `
+        <div class="actor-card" onclick="showCustomActorDetail('${a.id}')">
+          <div class="actor-photo">
+            ${a.img ? `<img src="${a.img}" alt="${a.name}">` : '<div class="actor-photo-placeholder">👤</div>'}
+          </div>
+          <div class="actor-name">${a.name}</div>
+          <div class="actor-meta">${a.kana || '俳優'}</div>
+        </div>
+      `).join('');
+    }
+  }
+  // Custom works section
+  if (customWorks.length > 0) {
+    const sec = document.getElementById('custom-works-section');
+    if (sec) {
+      sec.style.display = 'block';
+      document.getElementById('customWorksGrid').innerHTML = customWorks.slice(0, 8).map(w => {
+        const streamBadges = (w.streaming || []).slice(0,2).map(s =>
+          `<span class="sbadge" style="background:#333">${s.service}</span>`).join('');
+        return `
+          <div class="work-card" onclick="showCustomWorkDetail('${w.id}')">
+            <div class="work-poster">
+              ${w.img ? `<img src="${w.img}" alt="${w.title}">` : '<div class="work-poster-placeholder">🎬</div>'}
+              <div class="stream-badges">${streamBadges}</div>
+            </div>
+            <div class="work-title">${w.title}</div>
+            <div class="work-meta">${w.year || ''}${w.year && w.type ? ' · ' : ''}${w.type === 'tv' ? 'ドラマ' : '映画'}</div>
+            ${(w.streaming||[]).length ? `<button class="watch-btn" onclick="event.stopPropagation();openCustomStreaming('${w.id}')">▶ 配信で見る</button>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+  }
+}
+
+function showCustomActorDetail(id) {
+  const a = customActors.find(x => x.id === id);
+  if (!a) return;
+  pushPage('actor-detail');
+  const works = customWorks.filter(w => (w.cast || '').split(',').map(s=>s.trim()).includes(a.name));
+  document.getElementById('actorDetailHeader').innerHTML = `
+    <div>
+      ${a.img ? `<div class="actor-detail-photo"><img src="${a.img}" alt="${a.name}"></div>` : `<div class="actor-detail-photo-placeholder">👤</div>`}
+    </div>
+    <div class="actor-detail-info">
+      <div class="actor-detail-name">${a.name}</div>
+      <div class="actor-detail-tags">
+        ${a.birthday ? `<span class="detail-tag">🎂 ${a.birthday}</span>` : ''}
+        ${a.birthplace ? `<span class="detail-tag">📍 ${a.birthplace}</span>` : ''}
+      </div>
+      ${a.bio ? `<div class="actor-detail-bio">${a.bio}</div>` : ''}
+    </div>
+  `;
+  allFilmo = works.map(w => ({ ...w, media_type: w.type }));
+  currentFilmoFilter = 'all';
+  document.querySelectorAll('#filmFilter .filter-chip').forEach(b => b.classList.remove('active'));
+  document.querySelector('#filmFilter .filter-chip').classList.add('active');
+  renderCustomFilmo();
+}
+
+function renderCustomFilmo() {
+  const filtered = currentFilmoFilter === 'all' ? allFilmo
+    : allFilmo.filter(w => currentFilmoFilter === 'movie' ? w.type === 'movie' : w.type === 'tv');
+  if (!filtered.length) {
+    document.getElementById('actorFilmo').innerHTML = '<div class="empty">登録された出演作品がありません</div>';
+    return;
+  }
+  document.getElementById('actorFilmo').innerHTML = filtered.map(w => {
+    const streamBadges = (w.streaming || []).slice(0,2).map(s =>
+      `<span class="sbadge" style="background:#333">${s.service}</span>`).join('');
+    return `
+      <div class="work-card" onclick="showCustomWorkDetail('${w.id}')">
+        <div class="work-poster">
+          ${w.img ? `<img src="${w.img}" alt="${w.title}">` : '<div class="work-poster-placeholder">🎬</div>'}
+          <div class="stream-badges">${streamBadges}</div>
+        </div>
+        <div class="work-title">${w.title}</div>
+        <div class="work-meta">${w.year || ''} · ${w.type === 'tv' ? 'ドラマ' : '映画'}</div>
+        ${(w.streaming||[]).length ? `<button class="watch-btn" onclick="event.stopPropagation();openCustomStreaming('${w.id}')">▶ 配信で見る</button>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+function showCustomWorkDetail(id) {
+  const w = customWorks.find(x => x.id === id);
+  if (!w) return;
+  pushPage('work-detail');
+  const castActors = (w.cast || '').split(',').map(s => s.trim()).filter(Boolean);
+  const streamBtns = (w.streaming || []).map(s => {
+    const url = s.url || customAf[s.service.toLowerCase().replace(' ','')] || '#';
+    return `<button onclick="window.open('${url}','_blank')" style="display:inline-flex;align-items:center;gap:6px;background:#333;color:white;border:none;border-radius:6px;padding:10px 20px;font-size:0.82rem;cursor:pointer;font-family:'Noto Sans JP',sans-serif;">▶ ${s.service} で見る</button>`;
+  }).join('');
+  document.getElementById('workDetailContent').innerHTML = `
+    <div style="max-width:1140px;margin:0 auto;padding:0 32px 48px;">
+      <div style="display:flex;gap:32px;align-items:flex-start;margin-bottom:36px;flex-wrap:wrap;">
+        <div style="width:200px;flex-shrink:0;border-radius:10px;overflow:hidden;border:1px solid var(--border);">
+          ${w.img ? `<img src="${w.img}" alt="${w.title}" style="width:100%;display:block;">` : `<div style="width:200px;height:280px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:linear-gradient(135deg,#e4e4e7,#d4d4d8);">🎬</div>`}
+        </div>
+        <div style="flex:1;min-width:240px;">
+          <h1 style="font-family:'Lora',serif;font-size:clamp(1.5rem,3vw,2.2rem);font-weight:600;margin-bottom:8px;">${w.title}</h1>
+          <div style="font-size:0.8rem;color:var(--muted);margin-bottom:16px;">${w.year || ''}${w.genre ? ' · ' + w.genre : ''} · ${w.type === 'tv' ? 'ドラマ' : '映画'}</div>
+          ${w.overview ? `<p style="font-size:0.88rem;color:var(--ink2);line-height:1.8;max-width:560px;margin-bottom:20px;">${w.overview}</p>` : ''}
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">${streamBtns || '<span style="font-size:0.82rem;color:var(--muted);">配信情報なし</span>'}</div>
+          <div style="font-size:0.67rem;color:var(--muted);margin-top:8px;">※アフィリエイトリンクを含みます</div>
+        </div>
+      </div>
+      ${castActors.length ? `
+        <h2 style="font-family:'Lora',serif;font-size:1.1rem;margin-bottom:16px;">キャスト</h2>
+        <div class="actor-grid">
+          ${castActors.map(name => {
+            const actor = customActors.find(a => a.name === name);
+            return `<div class="actor-card" ${actor ? `onclick="showCustomActorDetail('${actor.id}')"` : ''}>
+              <div class="actor-photo">${actor?.img ? `<img src="${actor.img}" alt="${name}">` : '<div class="actor-photo-placeholder">👤</div>'}</div>
+              <div class="actor-name">${name}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      ` : ''}
+    </div>
+  `;
+}
+
+function openCustomStreaming(workId) {
+  const w = customWorks.find(x => x.id === workId);
+  if (!w || !(w.streaming||[]).length) return;
+  const s = w.streaming[0];
+  const url = s.url || customAf[s.service.toLowerCase().replace(' ','')] || '#';
+  window.open(url, '_blank');
+}
+
+// ── POPULAR ACTORS ──
+async function loadPopularActors() {
+  try {
+    const data = await tmdb('/person/popular', { page: 1 });
+    if (!data) return;
+    renderActorGrid(data.results.slice(0, 10), 'popularActors');
+  } catch(e) { document.getElementById('popularActors').innerHTML = demoActors(); }
+}
+
+function renderActorGrid(actors, containerId) {
+  const el = document.getElementById(containerId);
+  if (!actors.length) { el.innerHTML = '<div class="empty">データがありません</div>'; return; }
+  el.innerHTML = actors.map(a => `
+    <div class="actor-card" onclick="showActorDetail(${a.id})">
+      <div class="actor-photo">
+        ${a.profile_path
+          ? `<img src="${IMG_BASE}w342${a.profile_path}" alt="${a.name}" loading="lazy">`
+          : `<div class="actor-photo-placeholder">👤</div>`}
+      </div>
+      <div class="actor-name">${a.name}</div>
+      <div class="actor-meta">${a.known_for_department || '俳優'}</div>
+    </div>
+  `).join('');
+}
+
+// ── TRENDING WORKS ──
+async function loadTrendingWorks() {
+  try {
+    const data = await tmdb('/trending/movie/week');
+    if (!data) return;
+    renderWorkGrid(data.results.slice(0, 8), 'trendingWorks');
+  } catch(e) { document.getElementById('trendingWorks').innerHTML = '<div class="empty">データを読み込めませんでした</div>'; }
+}
+
+function renderWorkGrid(works, containerId) {
+  const el = document.getElementById(containerId);
+  if (!works || !works.length) { el.innerHTML = '<div class="empty">データがありません</div>'; return; }
+  el.innerHTML = works.map(w => {
+    const title = w.title || w.name || '';
+    const year = (w.release_date || w.first_air_date || '').slice(0, 4);
+    const type = w.media_type === 'tv' || w.name ? 'ドラマ' : '映画';
+    return `
+      <div class="work-card" onclick="showWorkDetail(${w.id},'${w.media_type || 'movie'}')">
+        <div class="work-poster">
+          ${w.poster_path
+            ? `<img src="${IMG_BASE}w342${w.poster_path}" alt="${title}" loading="lazy">`
+            : `<div class="work-poster-placeholder">🎬</div>`}
+          <div class="stream-badges">
+            <span class="sbadge netflix">Netflix</span>
+          </div>
+        </div>
+        <div class="work-title">${title}</div>
+        <div class="work-meta">${year}${year && type ? ' · ' : ''}${type}</div>
+        <button class="watch-btn" onclick="event.stopPropagation();openStreaming('netflix','${encodeURIComponent(title)}')">▶ 配信で見る</button>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── ACTOR LIST ──
+async function showActorList() {
+  pushPage('actors');
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-actors').classList.add('active');
+  actorPage = 1;
+  await loadActorsPage();
+}
+
+async function loadActorsPage() {
+  try {
+    const data = await tmdb('/person/popular', { page: actorPage });
+    if (!data) return;
+    const container = document.getElementById('allActors');
+    if (actorPage === 1) container.innerHTML = '';
+    const items = data.results;
+    items.forEach(a => {
+      const div = document.createElement('div');
+      div.className = 'actor-card';
+      div.onclick = () => showActorDetail(a.id);
+      div.innerHTML = `
+        <div class="actor-photo">
+          ${a.profile_path
+            ? `<img src="${IMG_BASE}w342${a.profile_path}" alt="${a.name}" loading="lazy">`
+            : `<div class="actor-photo-placeholder">👤</div>`}
+        </div>
+        <div class="actor-name">${a.name}</div>
+        <div class="actor-meta">${a.known_for_department || '俳優'}</div>
+      `;
+      container.appendChild(div);
+    });
+  } catch(e) { console.error(e); }
+}
+
+async function loadMoreActors() {
+  actorPage++;
+  await loadActorsPage();
+}
+
+// ── WORK LIST ──
+async function showWorkList() {
+  pushPage('works');
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-works').classList.add('active');
+  workPage = 1;
+  await loadWorksPage();
+}
+
+async function loadWorksPage() {
+  try {
+    const data = await tmdb('/trending/movie/week', { page: workPage });
+    if (!data) return;
+    const container = document.getElementById('allWorks');
+    if (workPage === 1) container.innerHTML = '';
+    data.results.forEach(w => {
+      const title = w.title || w.name || '';
+      const year = (w.release_date || w.first_air_date || '').slice(0, 4);
+      const div = document.createElement('div');
+      div.className = 'work-card';
+      div.onclick = () => showWorkDetail(w.id, w.media_type || 'movie');
+      div.innerHTML = `
+        <div class="work-poster">
+          ${w.poster_path ? `<img src="${IMG_BASE}w342${w.poster_path}" alt="${title}" loading="lazy">` : '<div class="work-poster-placeholder">🎬</div>'}
+          <div class="stream-badges"><span class="sbadge netflix">Netflix</span></div>
+        </div>
+        <div class="work-title">${title}</div>
+        <div class="work-meta">${year} · 映画</div>
+        <button class="watch-btn" onclick="event.stopPropagation();openStreaming('netflix','${encodeURIComponent(title)}')">▶ 配信で見る</button>
+      `;
+      container.appendChild(div);
+    });
+  } catch(e) { console.error(e); }
+}
+
+async function loadMoreWorks() {
+  workPage++;
+  await loadWorksPage();
+}
+
+// ── SEARCH ──
+async function doSearch(query) {
+  if (!query.trim()) return;
+  currentQuery = query;
+  document.getElementById('navSearchInput').value = query;
+  pushPage('search');
+  document.getElementById('searchTitle').textContent = `「${query}」の検索結果`;
+  document.getElementById('searchGrid').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  document.getElementById('searchCount').textContent = '';
+  try {
+    const data = await tmdb('/search/multi', { query });
+    if (!data) return;
+    searchResults = data.results || [];
+    renderSearchResults();
+  } catch(e) {
+    document.getElementById('searchGrid').innerHTML = '<div class="empty">検索できませんでした</div>';
+  }
+}
+
+function filterSearch(type, btn) {
+  currentSearchFilter = type;
+  document.querySelectorAll('#page-search .filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderSearchResults();
+}
+
+function renderSearchResults() {
+  const filtered = currentSearchFilter === 'all'
+    ? searchResults
+    : searchResults.filter(r => r.media_type === currentSearchFilter);
+  document.getElementById('searchCount').textContent = `${filtered.length}件見つかりました`;
+  if (!filtered.length) {
+    document.getElementById('searchGrid').innerHTML = '<div class="empty">該当する結果が見つかりませんでした</div>';
+    return;
+  }
+  document.getElementById('searchGrid').innerHTML = filtered.map(r => {
+    if (r.media_type === 'person') {
+      return `
+        <div class="work-card" onclick="showActorDetail(${r.id})">
+          <div class="work-poster" style="background:linear-gradient(135deg,#e4e4e7,#d4d4d8)">
+            ${r.profile_path ? `<img src="${IMG_BASE}w342${r.profile_path}" alt="${r.name}" loading="lazy">` : '<div class="work-poster-placeholder">👤</div>'}
+          </div>
+          <div class="work-title">${r.name}</div>
+          <div class="work-meta">俳優 · ${r.known_for_department || ''}</div>
+          <button class="watch-btn">プロフィール →</button>
+        </div>`;
+    } else {
+      const title = r.title || r.name || '';
+      const year = (r.release_date || r.first_air_date || '').slice(0, 4);
+      const type = r.media_type === 'tv' ? 'ドラマ' : '映画';
+      return `
+        <div class="work-card" onclick="showWorkDetail(${r.id},'${r.media_type}')">
+          <div class="work-poster">
+            ${r.poster_path ? `<img src="${IMG_BASE}w342${r.poster_path}" alt="${title}" loading="lazy">` : '<div class="work-poster-placeholder">🎬</div>'}
+            <div class="stream-badges"><span class="sbadge netflix">Netflix</span></div>
+          </div>
+          <div class="work-title">${title}</div>
+          <div class="work-meta">${year} · ${type}</div>
+          <button class="watch-btn" onclick="event.stopPropagation();openStreaming('netflix','${encodeURIComponent(title)}')">▶ 配信で見る</button>
+        </div>`;
+    }
+  }).join('');
+}
+
+// ── ACTOR DETAIL ──
+async function showActorDetail(id) {
+  pushPage('actor-detail');
+  document.getElementById('actorDetailHeader').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  document.getElementById('actorFilmo').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+  try {
+    const [person, credits] = await Promise.all([
+      tmdb(`/person/${id}`),
+      tmdb(`/person/${id}/combined_credits`)
+    ]);
+    if (!person) return;
+
+    // Header
+    document.getElementById('actorDetailHeader').innerHTML = `
+      <div>
+        ${person.profile_path
+          ? `<div class="actor-detail-photo"><img src="${IMG_BASE}w342${person.profile_path}" alt="${person.name}"></div>`
+          : `<div class="actor-detail-photo-placeholder">👤</div>`}
+      </div>
+      <div class="actor-detail-info">
+        <div class="actor-detail-name">${person.name}</div>
+        <div class="actor-detail-tags">
+          ${person.birthday ? `<span class="detail-tag">🎂 ${person.birthday}</span>` : ''}
+          ${person.place_of_birth ? `<span class="detail-tag">📍 ${person.place_of_birth}</span>` : ''}
+          ${person.known_for_department ? `<span class="detail-tag">${person.known_for_department}</span>` : ''}
+        </div>
+        ${person.biography ? `<div class="actor-detail-bio">${person.biography.slice(0, 300)}${person.biography.length > 300 ? '…' : ''}</div>` : ''}
+      </div>
+    `;
+
+    // Filmography
+    if (credits) {
+      allFilmo = [...(credits.cast || [])].sort((a, b) => {
+        const da = a.release_date || a.first_air_date || '';
+        const db = b.release_date || b.first_air_date || '';
+        return db.localeCompare(da);
+      });
+      currentFilmoFilter = 'all';
+      document.querySelectorAll('#filmFilter .filter-chip').forEach(b => b.classList.remove('active'));
+      document.querySelector('#filmFilter .filter-chip').classList.add('active');
+      renderFilmo();
+    }
+  } catch(e) {
+    document.getElementById('actorDetailHeader').innerHTML = '<div class="empty">データを読み込めませんでした</div>';
+  }
+}
+
+function filterFilmo(type, btn) {
+  currentFilmoFilter = type;
+  document.querySelectorAll('#filmFilter .filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFilmo();
+}
+
+function renderFilmo() {
+  const filtered = currentFilmoFilter === 'all'
+    ? allFilmo
+    : allFilmo.filter(w => currentFilmoFilter === 'movie' ? w.media_type === 'movie' : w.media_type === 'tv');
+  if (!filtered.length) {
+    document.getElementById('actorFilmo').innerHTML = '<div class="empty">該当作品がありません</div>';
+    return;
+  }
+  document.getElementById('actorFilmo').innerHTML = filtered.slice(0, 20).map(w => {
+    const title = w.title || w.name || '';
+    const year = (w.release_date || w.first_air_date || '').slice(0, 4);
+    const type = w.media_type === 'tv' ? 'ドラマ' : '映画';
+    return `
+      <div class="work-card" onclick="showWorkDetail(${w.id},'${w.media_type}')">
+        <div class="work-poster">
+          ${w.poster_path ? `<img src="${IMG_BASE}w342${w.poster_path}" alt="${title}" loading="lazy">` : '<div class="work-poster-placeholder">🎬</div>'}
+          <div class="stream-badges"><span class="sbadge netflix">Netflix</span></div>
+        </div>
+        <div class="work-title">${title}</div>
+        <div class="work-meta">${year} · ${type}${w.character ? ' · ' + w.character : ''}</div>
+        <button class="watch-btn" onclick="event.stopPropagation();openStreaming('netflix','${encodeURIComponent(title)}')">▶ 配信で見る</button>
+      </div>
+    `;
+  }).join('');
+}
+
+// ── WORK DETAIL ──
+async function showWorkDetail(id, type) {
+  pushPage('work-detail');
+  document.getElementById('workDetailContent').innerHTML = '<div class="loading" style="padding:80px"><div class="spinner"></div></div>';
+  try {
+    const [detail, credits] = await Promise.all([
+      tmdb(`/${type}/${id}`),
+      tmdb(`/${type}/${id}/credits`)
+    ]);
+    if (!detail) return;
+    const title = detail.title || detail.name || '';
+    const year = (detail.release_date || detail.first_air_date || '').slice(0, 4);
+    const overview = detail.overview || '';
+    const genres = (detail.genres || []).map(g => g.name).join(' · ');
+    const cast = (credits?.cast || []).slice(0, 8);
+
+    document.getElementById('workDetailContent').innerHTML = `
+      <div style="max-width:1140px;margin:0 auto;padding:0 32px 48px;">
+        <div style="display:flex;gap:32px;align-items:flex-start;margin-bottom:36px;flex-wrap:wrap;">
+          <div style="width:200px;flex-shrink:0;border-radius:10px;overflow:hidden;border:1px solid var(--border);">
+            ${detail.poster_path
+              ? `<img src="${IMG_BASE}w342${detail.poster_path}" alt="${title}" style="width:100%;display:block;">`
+              : `<div style="width:200px;height:280px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:linear-gradient(135deg,#e4e4e7,#d4d4d8);">🎬</div>`}
+          </div>
+          <div style="flex:1;min-width:240px;">
+            <h1 style="font-family:'Lora',serif;font-size:clamp(1.5rem,3vw,2.2rem);font-weight:600;margin-bottom:8px;">${title}</h1>
+            <div style="font-size:0.8rem;color:var(--muted);margin-bottom:16px;">${year}${genres ? ' · ' + genres : ''}</div>
+            ${overview ? `<p style="font-size:0.88rem;color:var(--ink2);line-height:1.8;max-width:560px;margin-bottom:20px;">${overview}</p>` : ''}
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button onclick="openStreaming('netflix','${encodeURIComponent(title)}')" style="display:inline-flex;align-items:center;gap:6px;background:#e50914;color:white;border:none;border-radius:6px;padding:10px 20px;font-size:0.82rem;cursor:pointer;font-family:'Noto Sans JP',sans-serif;">▶ Netflix で見る</button>
+              <button onclick="openStreaming('prime','${encodeURIComponent(title)}')" style="display:inline-flex;align-items:center;gap:6px;background:#00a8e0;color:white;border:none;border-radius:6px;padding:10px 20px;font-size:0.82rem;cursor:pointer;font-family:'Noto Sans JP',sans-serif;">▶ Prime で見る</button>
+              <button onclick="openStreaming('disney','${encodeURIComponent(title)}')" style="display:inline-flex;align-items:center;gap:6px;background:#113ccf;color:white;border:none;border-radius:6px;padding:10px 20px;font-size:0.82rem;cursor:pointer;font-family:'Noto Sans JP',sans-serif;">▶ Disney+ で見る</button>
+            </div>
+            <div style="font-size:0.67rem;color:var(--muted);margin-top:8px;">※アフィリエイトリンクを含みます</div>
+          </div>
+        </div>
+        ${cast.length ? `
+          <h2 style="font-family:'Lora',serif;font-size:1.1rem;margin-bottom:16px;">キャスト</h2>
+          <div class="actor-grid">
+            ${cast.map(a => `
+              <div class="actor-card" onclick="showActorDetail(${a.id})">
+                <div class="actor-photo">
+                  ${a.profile_path ? `<img src="${IMG_BASE}w185${a.profile_path}" alt="${a.name}" loading="lazy">` : '<div class="actor-photo-placeholder">👤</div>'}
+                </div>
+                <div class="actor-name">${a.name}</div>
+                <div class="actor-meta">${a.character || ''}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+  } catch(e) {
+    document.getElementById('workDetailContent').innerHTML = '<div class="empty">データを読み込めませんでした</div>';
+  }
+}
+
+// ── RANKING ──
+async function loadRanking() {
+  try {
+    const [actors, works] = await Promise.all([
+      tmdb('/person/popular', { page: 1 }),
+      tmdb('/trending/movie/week')
+    ]);
+    if (actors) {
+      document.getElementById('rankActors').innerHTML = actors.results.slice(0, 10).map((a, i) => `
+        <div class="rank-row" onclick="showActorDetail(${a.id})">
+          <div class="rank-num ${i < 3 ? 'top3' : ''}">${i + 1}</div>
+          <div class="rank-thumb">
+            ${a.profile_path ? `<img src="${IMG_BASE}w92${a.profile_path}" alt="${a.name}">` : '<div class="rank-thumb-placeholder">👤</div>'}
+          </div>
+          <div class="rank-info">
+            <div class="rank-title">${a.name}</div>
+            <div class="rank-sub">${a.known_for_department || '俳優'}</div>
+          </div>
+          <span class="rank-badge">俳優</span>
+        </div>
+      `).join('');
+    }
+    if (works) {
+      document.getElementById('rankWorks').innerHTML = works.results.slice(0, 10).map((w, i) => {
+        const title = w.title || w.name || '';
+        const year = (w.release_date || '').slice(0, 4);
+        return `
+          <div class="rank-row" onclick="showWorkDetail(${w.id},'movie')">
+            <div class="rank-num ${i < 3 ? 'top3' : ''}">${i + 1}</div>
+            <div class="rank-thumb">
+              ${w.poster_path ? `<img src="${IMG_BASE}w92${w.poster_path}" alt="${title}">` : '<div class="rank-thumb-placeholder">🎬</div>'}
+            </div>
+            <div class="rank-info">
+              <div class="rank-title">${title}</div>
+              <div class="rank-sub">${year} · 映画</div>
+            </div>
+            <span class="rank-badge">映画</span>
+          </div>
+        `;
+      }).join('');
+    }
+  } catch(e) { console.error(e); }
+}
+
+// Nav ranking override
+document.getElementById('nav-ranking').onclick = () => {
+  pushPage('ranking');
+  document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
+  document.getElementById('nav-ranking').classList.add('active');
+  loadRanking();
+};
+
+// ── STREAMING AFFILIATE ──
+function openStreaming(service, encodedTitle) {
+  const title = decodeURIComponent(encodedTitle);
+  const urls = {
+    netflix: `https://www.netflix.com/search?q=${encodeURIComponent(title)}`,
+    prime: `https://www.amazon.co.jp/s?i=instant-video&k=${encodeURIComponent(title)}`,
+    disney: `https://www.disneyplus.com/search/${encodeURIComponent(title)}`,
+    hulu: `https://www.hulu.jp/search#${encodeURIComponent(title)}`,
+  };
+  window.open(urls[service] || AFFILIATE_LINKS[service], '_blank');
+}
+
+// ── DEMO (no API) ──
+function demoActors() {
+  const people = ['トム・ハンクス','スカーレット・ヨハンソン','レオナルド・ディカプリオ','メリル・ストリープ','デンゼル・ワシントン','ケイト・ブランシェット','ブラッド・ピット','アンジェリーナ・ジョリー','モーガン・フリーマン','ナタリー・ポートマン'];
+  return people.map(n => `
+    <div class="actor-card" onclick="alert('APIキーを設定すると実際のデータが表示されます')">
+      <div class="actor-photo"><div class="actor-photo-placeholder">👤</div></div>
+      <div class="actor-name">${n}</div>
+      <div class="actor-meta">俳優</div>
+    </div>
+  `).join('');
+}
+
+// ── START ──
+if (API_KEY) {
+  document.getElementById('apiBanner').style.display = 'none';
+}
+initApp();
+if (!API_KEY) {
+  document.getElementById('popularActors').innerHTML = demoActors();
+  document.getElementById('trendingWorks').innerHTML = `
+    <div class="empty" style="grid-column:1/-1;padding:40px;">
+      APIキーを設定すると実際の作品データが表示されます。<br>
+      <a href="https://www.themoviedb.org/settings/api" target="_blank" style="color:var(--ink);margin-top:8px;display:inline-block;">無料でAPIキーを取得 →</a>
+    </div>`;
+}
+</script>
+</body>
+</html>
